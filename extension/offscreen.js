@@ -4,7 +4,7 @@ const ports = new Set();
 let state = { k: "s", state: "loading" };
 const toPage = (m) => { for (const p of ports) try { p.postMessage(m); } catch (e) { ports.delete(p); } };
 chrome.runtime.onConnect.addListener((p) => {
-  if (p.name !== "jarvis-highlighter") return;
+  if (p.name !== "voice-highlighter") return;
   ports.add(p); p.onDisconnect.addListener(() => ports.delete(p)); p.postMessage(state);
 });
 const worker = new Worker("listen-worker.js", { type: "module" }); // starts loading the recogniser at once

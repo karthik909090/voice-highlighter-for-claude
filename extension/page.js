@@ -2,7 +2,7 @@
 // The text itself is never edited: the highlight is painted with the CSS Custom Highlight API.
 (() => {
   "use strict";
-  if (globalThis.__jarvisHL) globalThis.__jarvisHL.stop();
+  if (globalThis.__voiceHL) globalThis.__voiceHL.stop();
   const VOICE = '[aria-label="Voice reply"]', CLAUDE = '[data-testid="assistant-message"]';
   const SKIP = 'button,[role="toolbar"],[role="status"],svg,script,style,pre,.sr-only,[aria-hidden="true"],[data-testid="TurnStatus"]';
   const BLOCK = /^(P|DIV|LI|UL|OL|H[1-6]|TD|TH|TR|TABLE|BLOCKQUOTE|SECTION|ARTICLE|BR|HR)$/;
@@ -80,7 +80,7 @@
   mo.observe(document.body, { childList: true, subtree: true, characterData: true });
 
   // ---------------------------------------------------------------- the highlight
-  const HL = new Highlight(); HL.priority = 10; CSS.highlights.set("jarvis-word", HL);
+  const HL = new Highlight(); HL.priority = 10; CSS.highlights.set("voice-highlighter-word", HL);
   let lit = null;
   function paint(i) {
     const w = i >= 0 ? words[i] : null;
@@ -100,7 +100,7 @@
   }
 
   // ---------------------------------------------------------------- from the listener
-  const port = chrome.runtime.connect({ name: "jarvis-highlighter" });
+  const port = chrome.runtime.connect({ name: "voice-highlighter" });
   port.onMessage.addListener((m) => {
     if (m.k === "s") { status = m.state; why = m.why || ""; if (m.state === "ready") startedAt = now(); note("listener " + m.state + (why ? ": " + why : "") + (m.load ? ", uses " + Math.round(m.load * 100) + "% of one core" : "")); return; }
     if (dirty) scan();
@@ -119,7 +119,7 @@
   port.onDisconnect.addListener(() => stop());
 
   // ---------------------------------------------------------------- the small panel (kept outside Claude's own page area)
-  const host = document.createElement("div"); host.id = "jarvis-highlighter-panel";
+  const host = document.createElement("div"); host.id = "voice-highlighter-panel";
   const sh = host.attachShadow({ mode: "closed" });
   sh.innerHTML = `<style>
     :host{all:initial} .p{position:fixed;left:14px;bottom:14px;z-index:2147483647;width:216px;padding:10px 12px;border-radius:10px;background:#262624;color:#f5f4ef;font:12px/1.45 system-ui,sans-serif;box-shadow:0 4px 18px #0005}
@@ -135,7 +135,7 @@
   chrome.storage.local.get("panel").then((o) => { shown = o.panel !== false; if (shown) document.documentElement.append(host); });
   function toggle(v = !shown) { shown = v; if (v) document.documentElement.append(host); else host.remove(); chrome.storage.local.set({ panel: v }); }
   $("x").onclick = () => toggle(false);
-  $("c").onclick = async () => { await navigator.clipboard.writeText("Jarvis Voice Highlighter 1.0.0\n" + log.join("\n")); $("c").textContent = "Copied"; setTimeout(() => ($("c").textContent = "Copy log"), 1500); };
+  $("c").onclick = async () => { await navigator.clipboard.writeText("Voice Highlighter for Claude 1.0.0\n" + log.join("\n")); $("c").textContent = "Copied"; setTimeout(() => ($("c").textContent = "Copy log"), 1500); };
   function panel() {
     if (!shown) return;
     const r = T.report(), ms = (x) => (x === null ? "–" : (x > 0 ? "+" : "") + Math.round(x * 1000) + " ms");
@@ -146,10 +146,10 @@
   const onMsg = (m) => { if (m && m.cmd === "overlay") toggle(); };
   chrome.runtime.onMessage.addListener(onMsg);
   function stop() {
-    cancelAnimationFrame(raf); mo.disconnect(); HL.clear(); CSS.highlights.delete("jarvis-word"); host.remove();
+    cancelAnimationFrame(raf); mo.disconnect(); HL.clear(); CSS.highlights.delete("voice-highlighter-word"); host.remove();
     try { port.disconnect(); chrome.runtime.onMessage.removeListener(onMsg); } catch (e) { /* extension was reloaded */ }
-    if (globalThis.__jarvisHL === api) delete globalThis.__jarvisHL;
+    if (globalThis.__voiceHL === api) delete globalThis.__voiceHL;
   }
-  const api = (globalThis.__jarvisHL = { stop, T, log });
+  const api = (globalThis.__voiceHL = { stop, T, log });
   scan(); frame();
 })();

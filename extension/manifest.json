@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Jarvis Voice Highlighter",
+  "name": "Voice Highlighter for Claude",
   "version": "1.0.0",
   "description": "Highlights the word Claude is speaking in voice mode. Listens on this computer only; never changes Claude's page or its sound.",
   "minimum_chrome_version": "116",

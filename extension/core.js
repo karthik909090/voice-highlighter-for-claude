@@ -1,4 +1,4 @@
-// Jarvis Voice Highlighter: the matching and timing engine.
+// Voice Highlighter for Claude: the matching and timing engine.
 // Pure logic: no page, no audio, no network. The page script and the offline tests both run this file.
 (() => {
   "use strict";

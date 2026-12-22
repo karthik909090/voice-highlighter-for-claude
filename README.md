@@ -1,4 +1,4 @@
-# Jarvis Voice Highlighter
+# Voice Highlighter for Claude
 
 A Chrome extension that highlights the word Claude is speaking, as it speaks, in voice mode on claude.ai.
 
