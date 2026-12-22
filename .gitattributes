@@ -1,0 +1,7 @@
+* text=auto eol=lf
+extension/asr/** -text
+extension/model/** -text
+*.wasm binary
+*.onnx binary
+*.wav binary
+*.png binary
